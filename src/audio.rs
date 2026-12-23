@@ -378,6 +378,11 @@ impl VirtualAudio {
     }
 
     pub fn stop(&mut self) {
+        // Capture defaults before unloading our modules.
+        let sink_was_watch = get_default_sink().as_deref() == Some(SINK_NAME);
+        let prev_src = runtime_state_field("prev_default");
+        let prev_sink = runtime_state_field("prev_sink");
+
         self.core.running.store(false, Ordering::SeqCst);
         self.core.set_tx_active(false);
         if let Some(t) = self.speaker_thread.take() {
@@ -393,11 +398,9 @@ impl VirtualAudio {
             let _ = fs::remove_file(p);
         }
 
-        // Restore defaults only if they point at our virtual devices (or if we
-        // can safely fall back to a real device).
+        // Restore the previous default source.
         let srcs = list_source_names();
         let ok_source = |s: &str| s != SOURCE_NAME && !s.starts_with("bluez_input.");
-        let prev_src = get_default_source_from_runtime("prev_default");
         let mut source_target = None;
         if let Some(p) = prev_src {
             if srcs.iter().any(|n| n == &p) && ok_source(&p) {
@@ -412,20 +415,20 @@ impl VirtualAudio {
             config::log(format!("default source restored -> {t}"));
         }
 
-        let sinks = list_sink_names();
-        let ok_sink = |s: &str| s != SINK_NAME && !s.starts_with("bluez_output.");
-        let prev_sink = get_default_sink_from_runtime("prev_sink");
-        let mut sink_target = None;
-        if let Some(p) = prev_sink {
-            if sinks.iter().any(|n| n == &p) && ok_sink(&p) {
-                sink_target = Some(p);
+        // Restore the previous default sink only if Watch Speaker was the active output.
+        if sink_was_watch {
+            let sinks = list_sink_names();
+            let ok_sink = |s: &str| s != SINK_NAME && !s.starts_with("bluez_output.");
+            let mut sink_target = None;
+            if let Some(p) = prev_sink {
+                if sinks.iter().any(|n| n == &p) && ok_sink(&p) {
+                    sink_target = Some(p);
+                }
             }
-        }
-        if sink_target.is_none() {
-            sink_target = sinks.iter().find(|n| ok_sink(n)).cloned();
-        }
-        if let Some(t) = sink_target {
-            if get_default_sink().as_deref() == Some(SINK_NAME) {
+            if sink_target.is_none() {
+                sink_target = sinks.iter().find(|n| ok_sink(n)).cloned();
+            }
+            if let Some(t) = sink_target {
                 set_default_sink(&t);
                 config::log(format!("default sink restored -> {t}"));
             }
@@ -445,10 +448,3 @@ fn runtime_state_field(field: &str) -> Option<String> {
     }
 }
 
-fn get_default_source_from_runtime(field: &str) -> Option<String> {
-    runtime_state_field(field)
-}
-
-fn get_default_sink_from_runtime(field: &str) -> Option<String> {
-    runtime_state_field(field)
-}
