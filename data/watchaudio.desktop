@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WatchAudio
+Comment=Use your Bluetooth watch as a microphone and speaker
+Exec=watchaudio gui
+Icon=watchaudio
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+StartupNotify=true

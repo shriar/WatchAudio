@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "shriar.watchaudio",
+  "name": "WatchAudio",
+  "version": "0.1.0",
+  "author": "shriar",
+  "description": "Click to link your PC and watch mic/speaker",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "WatchAudio",
+    "description": "Click to link your PC and watch mic/speaker",
+    "category": "Audio",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "tooltip.off": "WatchAudio off — click to link with watch",
+  "tooltip.ringing": "WatchAudio ringing your watch — answer on watch, or click to cancel",
+  "tooltip.active": "WatchAudio active — click to stop"
+}

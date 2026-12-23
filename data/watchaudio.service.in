@@ -1,0 +1,15 @@
+[Unit]
+Description=WatchAudio — watch microphone and speaker bridge
+After=pipewire.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=@BIN@ daemon
+KillSignal=SIGTERM
+TimeoutStopSec=10
+Restart=no
+
+[Install]
+WantedBy=default.target

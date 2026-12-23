@@ -1,0 +1,28 @@
+# Maintainer: Md. Shahriar <mdshahriar412@gmail.com>
+pkgname=watchaudio
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Use a Bluetooth watch as your PC microphone and speaker"
+arch=('x86_64' 'aarch64')
+url="https://github.com/shriar/WatchAudio"
+license=('MIT')
+depends=('gtk4' 'sbc' 'bluez' 'bluez-utils' 'pipewire' 'pipewire-pulse' 'wireplumber')
+makedepends=('git' 'cargo' 'gcc' 'pkgconf')
+source=("git+https://github.com/shriar/WatchAudio.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/WatchAudio"
+  cargo build --release
+}
+
+package() {
+  cd "$srcdir/WatchAudio"
+  install -Dm755 target/release/watchaudio "$pkgdir/usr/bin/watchaudio"
+  install -Dm644 data/watchaudio.desktop "$pkgdir/usr/share/applications/watchaudio.desktop"
+  install -Dm644 data/watchaudio.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/watchaudio.svg"
+  install -d "$pkgdir/usr/lib/systemd/user"
+  sed 's|@BIN@|/usr/bin/watchaudio|g' data/watchaudio.service.in \
+    > "$pkgdir/usr/lib/systemd/user/watchaudio.service"
+  chmod 644 "$pkgdir/usr/lib/systemd/user/watchaudio.service"
+}
